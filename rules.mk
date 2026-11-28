@@ -19,7 +19,7 @@ CXXFLAGS += $(STD) $(OPT) $(W) -fPIC $(XCXXFLAGS) -DDOCOPT_HEADER_ONLY
 INCS     += -Iinclude -Ibuild -Isrc -Igolpe/external -Igolpe/external/lmdbxx/include -Igolpe/external/config/include -Igolpe/external/json/include -Igolpe/external/PEGTL/include -Igolpe/external/hoytech-cpp -Igolpe/external/docopt.cpp -Igolpe/external/loguru -Igolpe/external/parallel-hashmap -Igolpe/external/session-token-cpp/include
 LDLIBS   += $(shell perl -Igolpe -Igolpe/vendor golpe/if-feature.pl websockets golpe/external/uWebSockets/libuWS.a) $(shell perl -Igolpe -Igolpe/vendor golpe/if-feature.pl db -llmdb) $(shell perl -Igolpe -Igolpe/vendor golpe/if-feature.pl ssl,websockets '-lcrypto -lssl') $(shell perl -Igolpe -Igolpe/vendor golpe/if-feature.pl zlib,websockets -lz) $(DL_LIBS) -pthread $(WS_LIBS)
 LDFLAGS  += -flto $(XLDFLAGS)
-SRCS    := golpe/logging.cpp build/main.cpp $(shell perl -Igolpe -Igolpe/vendor golpe/if-feature.pl config build/config.cpp) $(wildcard src/*.cpp) $(wildcard $(foreach p,$(APPS),src/apps/$(p)/*.cpp))
+SRCS    := golpe/logging.cpp build/main.cpp $(shell perl -Igolpe -Igolpe/vendor golpe/if-feature.pl config build/config.cpp) $(shell find src/ -name "*.cpp" -type f)
 
 OBJS    := $(SRCS:.cpp=.o)
 DEPS    := $(SRCS:.cpp=.d)
@@ -65,8 +65,9 @@ build/defaultDb.h: $(wildcard golpe.yaml src/apps/*/golpe.yaml)
 	perl -Igolpe/vendor golpe/external/rasgueadb/rasgueadb-generate golpe.yaml build
 
 clean:
-	rm -f $(BIN) $(BIN).exe src/*.{o,d} src/apps/*/*.{o,d}
+	rm -f $(BIN) $(BIN).exe
 	rm -rf build/
+	find src/ -name "*.[od]" -type f -delete
 	$(foreach dir, config json lmdbxx PEGTL uWebSockets, $(MAKE) -C golpe/external/$(dir) clean;)
 
 update-submodules:

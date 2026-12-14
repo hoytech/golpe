@@ -26,7 +26,7 @@ $(BIN): $(SETUP_CHECK_FILE) $(OBJS) $(DEPS) $(shell golpe/if-feature.pl db build
 	$(CXX) $(OBJS) $(CMDOBJS) $(LDFLAGS) $(LDLIBS) -o $(BIN)
 
 golpe/external/uWebSockets/libuWS.a:
-	cd golpe/external/uWebSockets && make -j$(NPROC) libuWS.a
+	cd golpe/external/uWebSockets && $(MAKE) libuWS.a
 
 %.o : %.cpp build/golpe.h $(shell golpe/if-feature.pl config build/config.h) $(shell golpe/if-feature.pl db build/defaultDb.h)
 	$(CXX) $(CXXFLAGS) $(INCS) -MMD -MP -MT $@ -MF $*.d -c $< -o $@
